@@ -1,11 +1,11 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Play, Pause, Volume2, VolumeX, Music } from "lucide-react";
 
 export default function AudioPlayer({ 
   src = "/audio/featured-track.mp3", 
   title = "Featured Track",
   artist = "HELENA'S SON",
-  autoPlay = false 
+  autoPlay = true 
 }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.7);
@@ -13,8 +13,27 @@ export default function AudioPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
   const audioRef = useRef(null);
   const progressRef = useRef(null);
+  const playAttemptedRef = useRef(false);
+
+  const tryPlay = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || playAttemptedRef.current) return;
+    
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          setIsPlaying(true);
+          playAttemptedRef.current = true;
+        })
+        .catch(() => {
+          // Autoplay blocked - will try on first user interaction
+        });
+    }
+  }, []);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -23,6 +42,8 @@ export default function AudioPlayer({
     const handleLoadedMetadata = () => {
       setDuration(audio.duration);
       setIsLoaded(true);
+      // Try to play once metadata loaded
+      if (autoPlay) tryPlay();
     };
     const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
     const handleEnded = () => setIsPlaying(false);
@@ -34,17 +55,40 @@ export default function AudioPlayer({
     audio.addEventListener("error", handleError);
     audio.volume = volume;
 
-    if (autoPlay) {
-      audio.play().catch(() => {}); // Ignore autoplay policy errors
-    }
-
     return () => {
       audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
       audio.removeEventListener("timeupdate", handleTimeUpdate);
       audio.removeEventListener("ended", handleEnded);
       audio.removeEventListener("error", handleError);
     };
-  }, [autoPlay, volume]);
+  }, [autoPlay, volume, tryPlay]);
+
+  // Play on first user interaction (click, key, touch, scroll)
+  useEffect(() => {
+    if (hasInteracted || playAttemptedRef.current) return;
+
+    const handleInteraction = () => {
+      setHasInteracted(true);
+      tryPlay();
+      // Remove listeners after first interaction
+      document.removeEventListener("click", handleInteraction);
+      document.removeEventListener("keydown", handleInteraction);
+      document.removeEventListener("touchstart", handleInteraction);
+      document.removeEventListener("scroll", handleInteraction);
+    };
+
+    document.addEventListener("click", handleInteraction, { once: true, passive: true });
+    document.addEventListener("keydown", handleInteraction, { once: true, passive: true });
+    document.addEventListener("touchstart", handleInteraction, { once: true, passive: true });
+    document.addEventListener("scroll", handleInteraction, { once: true, passive: true });
+
+    return () => {
+      document.removeEventListener("click", handleInteraction);
+      document.removeEventListener("keydown", handleInteraction);
+      document.removeEventListener("touchstart", handleInteraction);
+      document.removeEventListener("scroll", handleInteraction);
+    };
+  }, [hasInteracted, tryPlay]);
 
   const togglePlay = () => {
     const audio = audioRef.current;
