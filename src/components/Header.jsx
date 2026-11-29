@@ -15,6 +15,7 @@ export default function Header() {
         <NavLink to="/" end onClick={close}>Home</NavLink>
         <a href="/#band" onClick={close}>The Band</a>
         <a href="/#albums" onClick={close}>Albums</a>
+        <a href="https://elasticstage.com/helena-son" target="_blank" rel="noopener noreferrer" onClick={close}>Physical Releases</a>
       </nav>
     </header>
   );
