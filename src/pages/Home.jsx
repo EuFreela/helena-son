@@ -67,8 +67,8 @@ export default function Home() {
       <Footer />
 
       <AudioPlayer 
-        src="/audio/featured-track.mp3"
-        title="Holy Rust (Plastic Grace)"
+        src="/audio/featured-track.wav"
+        title="Ain't a Rotten Heart"
         artist="HELENA'S SON"
         autoPlay={false}
       />
