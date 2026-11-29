@@ -14,27 +14,38 @@ export default function AudioPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true); // Start muted for autoplay
   const audioRef = useRef(null);
   const progressRef = useRef(null);
   const playAttemptedRef = useRef(false);
 
-  const tryPlay = useCallback(() => {
+  const tryPlay = useCallback((muted = true) => {
     const audio = audioRef.current;
     if (!audio || playAttemptedRef.current) return;
+    
+    audio.muted = muted;
+    audio.volume = muted ? 0 : volume;
     
     const playPromise = audio.play();
     if (playPromise !== undefined) {
       playPromise
         .then(() => {
           setIsPlaying(true);
+          setIsMuted(muted);
           playAttemptedRef.current = true;
         })
         .catch(() => {
-          // Autoplay blocked - will try on first user interaction
+          // Autoplay blocked even with mute - will try on interaction
         });
     }
-  }, []);
+  }, [volume]);
+
+  // Try muted autoplay immediately on mount
+  useEffect(() => {
+    if (!autoPlay) return;
+    const timer = setTimeout(() => tryPlay(true), 100); // Small delay for DOM ready
+    return () => clearTimeout(timer);
+  }, [autoPlay, tryPlay]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -43,8 +54,6 @@ export default function AudioPlayer({
     const handleLoadedMetadata = () => {
       setDuration(audio.duration);
       setIsLoaded(true);
-      // Try to play once metadata loaded
-      if (autoPlay) tryPlay();
     };
     const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
     const handleEnded = () => setIsPlaying(false);
@@ -54,7 +63,6 @@ export default function AudioPlayer({
     audio.addEventListener("timeupdate", handleTimeUpdate);
     audio.addEventListener("ended", handleEnded);
     audio.addEventListener("error", handleError);
-    audio.volume = volume;
 
     return () => {
       audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
@@ -62,34 +70,45 @@ export default function AudioPlayer({
       audio.removeEventListener("ended", handleEnded);
       audio.removeEventListener("error", handleError);
     };
-  }, [autoPlay, volume, tryPlay]);
+  }, []);
 
-  // Play on first user interaction (click, key, touch, scroll)
+  // Sync volume/mute state to audio element
   useEffect(() => {
-    if (hasInteracted || playAttemptedRef.current) return;
+    const audio = audioRef.current;
+    if (audio) {
+      audio.volume = isMuted ? 0 : volume;
+      audio.muted = isMuted;
+    }
+  }, [volume, isMuted]);
+
+  // Unmute on first user interaction (pointerdown is most reliable)
+  useEffect(() => {
+    if (!isMuted) return; // Already unmuted
 
     const handleInteraction = () => {
-      setHasInteracted(true);
-      tryPlay();
-      // Remove listeners after first interaction
-      document.removeEventListener("click", handleInteraction);
+      const audio = audioRef.current;
+      if (audio) {
+        audio.muted = false;
+        audio.volume = volume;
+        setIsMuted(false);
+      }
+      // Remove all listeners
+      document.removeEventListener("pointerdown", handleInteraction);
       document.removeEventListener("keydown", handleInteraction);
       document.removeEventListener("touchstart", handleInteraction);
-      document.removeEventListener("scroll", handleInteraction);
     };
 
-    document.addEventListener("click", handleInteraction, { once: true, passive: true });
+    // pointerdown catches click, touch, pen - more reliable than scroll
+    document.addEventListener("pointerdown", handleInteraction, { once: true, passive: true });
     document.addEventListener("keydown", handleInteraction, { once: true, passive: true });
     document.addEventListener("touchstart", handleInteraction, { once: true, passive: true });
-    document.addEventListener("scroll", handleInteraction, { once: true, passive: true });
 
     return () => {
-      document.removeEventListener("click", handleInteraction);
+      document.removeEventListener("pointerdown", handleInteraction);
       document.removeEventListener("keydown", handleInteraction);
       document.removeEventListener("touchstart", handleInteraction);
-      document.removeEventListener("scroll", handleInteraction);
     };
-  }, [hasInteracted, tryPlay]);
+  }, [isMuted, volume]);
 
   const togglePlay = () => {
     const audio = audioRef.current;
@@ -100,6 +119,15 @@ export default function AudioPlayer({
       audio.play().catch(() => {});
     }
     setIsPlaying(!isPlaying);
+  };
+
+  const toggleMute = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const newMuted = !isMuted;
+    audio.muted = newMuted;
+    audio.volume = newMuted ? 0 : volume;
+    setIsMuted(newMuted);
   };
 
   const handleSeek = (e) => {
@@ -113,7 +141,9 @@ export default function AudioPlayer({
   const handleVolumeChange = (e) => {
     const vol = parseFloat(e.target.value);
     setVolume(vol);
-    if (audioRef.current) audioRef.current.volume = vol;
+    if (audioRef.current && !isMuted) {
+      audioRef.current.volume = vol;
+    }
   };
 
   const formatTime = (time) => {
@@ -129,13 +159,13 @@ export default function AudioPlayer({
 
       {/* Floating toggle button */}
       <button 
-        className={`audio-toggle ${isPlaying ? "playing" : ""}`}
+        className={`audio-toggle ${isPlaying ? "playing" : ""} ${isMuted ? "muted" : ""}`}
         onClick={() => setShowPlayer(!showPlayer)}
         aria-label={showPlayer ? "Close player" : "Open player"}
         title={showPlayer ? "Close player" : `Play: ${title}`}
       >
         <Music size={24} />
-        {isPlaying && <span className="toggle-pulse" />}
+        {(isPlaying || isMuted) && <span className="toggle-pulse" />}
       </button>
 
       {/* Player panel */}
@@ -187,7 +217,14 @@ export default function AudioPlayer({
                 </button>
 
                 <div className="volume-control">
-                  {volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                  <button 
+                    className="mute-btn"
+                    onClick={toggleMute}
+                    aria-label={isMuted ? "Unmute" : "Mute"}
+                    title={isMuted ? "Unmute" : "Mute"}
+                  >
+                    {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                  </button>
                   <input
                     type="range"
                     min="0"
@@ -196,9 +233,12 @@ export default function AudioPlayer({
                     value={volume}
                     onChange={handleVolumeChange}
                     aria-label="Volume"
+                    disabled={isMuted}
                   />
                 </div>
               </div>
+              
+              {isMuted && <p className="player-status">Click anywhere to enable sound</p>}
             </div>
           </div>
         </div>
