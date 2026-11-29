@@ -1,7 +1,6 @@
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import AlbumCard from "../components/AlbumCard";
-import AudioPlayer from "../components/AudioPlayer";
 import { albums } from "../data/albums";
 import { members } from "../data/members";
 import { ArrowDown, ArrowUpRight, Disc3 } from "lucide-react";
@@ -65,14 +64,6 @@ export default function Home() {
         </section>
       </main>
       <Footer />
-
-      <AudioPlayer 
-        src="/audio/featured-track.wav"
-        title="Ain't a Rotten Heart"
-        artist="HELENA'S SON"
-        cover="/images/albums/new-day-cover.webp"
-        autoPlay={true}
-      />
     </div>
   );
 }
