@@ -3,9 +3,12 @@ import Footer from "../components/Footer";
 import AlbumCard from "../components/AlbumCard";
 import { albums } from "../data/albums";
 import { members } from "../data/members";
-import { ArrowDown, ArrowUpRight, Disc3 } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Disc3, Music, Music2, X } from "lucide-react";
+import { useState } from "react";
 
 export default function Home() {
+  const [showPlayer, setShowPlayer] = useState(false);
+
   return (
     <div className="page-shell">
       <Header />
@@ -64,6 +67,37 @@ export default function Home() {
         </section>
       </main>
       <Footer />
+      
+      {showPlayer && (
+        <div className="music-player-overlay" onClick={() => setShowPlayer(false)}>
+          <div className="music-player" onClick={(e) => e.stopPropagation()}>
+            <div className="player-header">
+              <span>Now Playing</span>
+              <button className="player-close" onClick={() => setShowPlayer(false)} aria-label="Close player">
+                <X size={20} />
+              </button>
+            </div>
+            <iframe
+              title="Spotify Player"
+              src="https://open.spotify.com/embed/track/7jZRmgUehwKp11RzgMGjPf?utm_source=generator"
+              width="100%"
+              height="152"
+              frameBorder="0"
+              allowFullScreen=""
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      )}
+      
+      <button 
+        className="music-toggle" 
+        onClick={() => setShowPlayer(true)}
+        aria-label="Open music player"
+      >
+        <Music2 size={24} />
+      </button>
     </div>
   );
 }
