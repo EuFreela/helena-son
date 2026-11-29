@@ -20,12 +20,10 @@ export default function AudioPlayer({
   const progressRef = useRef(null);
   const playAttemptedRef = useRef(false);
 
-  // Show welcome modal on first visit (once per session)
+  // Show welcome modal on EVERY page load
   useEffect(() => {
-    const hasSeenWelcome = sessionStorage.getItem("helena-son-welcome");
-    if (!hasSeenWelcome && autoPlay) {
+    if (autoPlay) {
       setShowWelcome(true);
-      sessionStorage.setItem("helena-son-welcome", "true");
     }
   }, [autoPlay]);
 
