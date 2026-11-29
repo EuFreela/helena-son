@@ -70,6 +70,7 @@ export default function Home() {
         src="/audio/featured-track.wav"
         title="Ain't a Rotten Heart"
         artist="HELENA'S SON"
+        cover="/images/albums/new-day-cover.webp"
         autoPlay={true}
       />
     </div>

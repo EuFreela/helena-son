@@ -5,6 +5,7 @@ export default function AudioPlayer({
   src = "/audio/featured-track.mp3", 
   title = "Featured Track",
   artist = "HELENA'S SON",
+  cover = "/images/albums/new-day-cover.webp",
   autoPlay = true 
 }) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -143,7 +144,12 @@ export default function AudioPlayer({
           <div className="audio-player" onClick={(e) => e.stopPropagation()}>
             <div className="player-header">
               <div className="track-info">
-                <div className="track-art" />
+                <img 
+                  className="track-art" 
+                  src={cover} 
+                  alt={title}
+                  onError={(e) => { e.target.style.display = 'none'; }}
+                />
                 <div>
                   <h4>{title}</h4>
                   <p>{artist}</p>
