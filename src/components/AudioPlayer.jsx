@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Play, Pause, Volume2, VolumeX, Music } from "lucide-react";
+import { Play, Pause, Volume2, VolumeX, Music, X } from "lucide-react";
 
 export default function AudioPlayer({ 
   src = "/audio/featured-track.mp3", 
@@ -15,9 +15,19 @@ export default function AudioPlayer({
   const [isLoaded, setIsLoaded] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
   const [isMuted, setIsMuted] = useState(true); // Start muted for autoplay
+  const [showWelcome, setShowWelcome] = useState(false);
   const audioRef = useRef(null);
   const progressRef = useRef(null);
   const playAttemptedRef = useRef(false);
+
+  // Show welcome modal on first visit (once per session)
+  useEffect(() => {
+    const hasSeenWelcome = sessionStorage.getItem("helena-son-welcome");
+    if (!hasSeenWelcome && autoPlay) {
+      setShowWelcome(true);
+      sessionStorage.setItem("helena-son-welcome", "true");
+    }
+  }, [autoPlay]);
 
   const tryPlay = useCallback((muted = true) => {
     const audio = audioRef.current;
@@ -239,6 +249,41 @@ export default function AudioPlayer({
               </div>
               
               {isMuted && <p className="player-status">Click anywhere to enable sound</p>}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Welcome modal - shows once per session */}
+      {showWelcome && (
+        <div className="welcome-overlay" onClick={() => setShowWelcome(false)}>
+          <div className="welcome-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="welcome-content">
+              <img src={cover} alt={title} className="welcome-cover" />
+              <h3>Welcome to HELENA'S SON</h3>
+              <p>Press play to start the music experience</p>
+              <button 
+                className="welcome-btn"
+                onClick={() => {
+                  setShowWelcome(false);
+                  // Try to play with sound (user gesture = allowed)
+                  const audio = audioRef.current;
+                  if (audio) {
+                    audio.muted = false;
+                    audio.volume = volume;
+                    audio.play().then(() => {
+                      setIsPlaying(true);
+                      setIsMuted(false);
+                      playAttemptedRef.current = true;
+                    }).catch(() => {});
+                  }
+                }}
+              >
+                <Play size={20} /> Enable Sound & Play
+              </button>
+              <button className="welcome-skip" onClick={() => setShowWelcome(false)}>
+                Maybe later
+              </button>
             </div>
           </div>
         </div>
