@@ -10,14 +10,16 @@ export const albums = [
       "Plastic Grace exposes the falseness of perfection, manufactured spirituality, and the cost of appearing fine when everything lies in ruins. An intense sonic journey between the human, the artificial, and what remains of the truth.",
     styles: ["Alternative Rock", "Psychedelic", "Conceptual"],
     tracks: [
-      "Holy Rust",
+      "Holy Rust (Plastic Grace)",
       "Velvet Teeth",
       "Soft Collapse",
       "Throat of Silence",
       "Chrome Smile",
       "Velvet Static",
-      "Crowned Void",
-      "Letters Session"
+      "Polished Shadows and Borrowed Air",
+      "Gold in Her Halo, Rust in Her Hands",
+      "The Quiet Witness",
+      "Temples Made of Skin and Noise"
     ],
     credits: {
       heading: "Composition & arrangements",
@@ -41,14 +43,16 @@ export const albums = [
     description: "New Day marks the rebirth — the light breaking through the fractures of the first album. Between noise and melody, the search for something real amid the chaos.",
     styles: ["Grunge", "Alternative Rock", "Experimental"],
     tracks: [
-      "New Day",
-      "Fractured Light",
-      "Hollow Echo",
-      "Burning Bridges",
-      "Static Soul",
-      "Paper Crown",
-      "The Fall",
-      "Rebirth"
+      "Ain't A Rotten Heart",
+      "Cradle of Nails",
+      "Still Fits Like Sin",
+      "Burn The Blue",
+      "Ashes for Rain",
+      "Hollow Skin",
+      "Weight in My Veins",
+      "Ash Garden",
+      "Wax Dolls",
+      "Drain My Veins"
     ],
     credits: {
       heading: "Composition & arrangements",
@@ -72,14 +76,16 @@ export const albums = [
     description: "Computer explores digital alienation, fragmented identity on screens, and the emptiness of simulated connection. A cold, hypnotic dive into the information age.",
     styles: ["Grunge", "Industrial", "Experimental"],
     tracks: [
-      "Boot Sequence",
-      "Digital Ghost",
-      "Algorithm Heart",
-      "Zero One",
-      "Screen Burn",
-      "Neural Dust",
-      "Offline",
-      "System Crash"
+      "Mirror Tongue",
+      "Somewhere Real",
+      "Fake Like Flesh",
+      "World on Wire",
+      "Modern Animal",
+      "New Flesh Radio",
+      "Static Skin",
+      "I'm Half Alive",
+      "Everybody Shines",
+      "The Show"
     ],
     credits: {
       heading: "Composition & arrangements",
