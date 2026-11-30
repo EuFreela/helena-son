@@ -16,6 +16,7 @@ export default function Header() {
         <a href="/#band" onClick={close}>The Band</a>
         <a href="/#albums" onClick={close}>Albums</a>
         <a href="https://elasticstage.com/helena-son" target="_blank" rel="noopener noreferrer" onClick={close}>Physical Releases</a>
+        <a href="https://helenas-son-shop.fourthwall.com/en-brl/collections/all" target="_blank" rel="noopener noreferrer" onClick={close}>Shop</a>
       </nav>
     </header>
   );
